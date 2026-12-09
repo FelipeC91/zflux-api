@@ -4,11 +4,13 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
 import java.util.Objects;
 
 @Embeddable
+@NoArgsConstructor
 public class Contact {
 
     @NotBlank(message = "Campo Nome deve ser preenchido")
@@ -25,10 +27,6 @@ public class Contact {
     @Enumerated(EnumType.STRING)
     @Column(name = "contact_type")
     private ContactType contactType;
-
-
-    public Contact() {
-    }
 
     public Contact(String name, String email, String phone, ContactType contactType) {
         this.name = name;
