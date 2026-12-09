@@ -1,0 +1,49 @@
+networks:
+  zflux-dev-nw:
+    name: zflux-dev-nw
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:17-alpine3.25
+    container_name: postgres
+    env_file:
+      - ".env.pg"
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - zflux-dev-nw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak-db-init:
+    image: postgres:17-alpine3.25
+    env_file:
+      - ".env.pg"
+    command: ["/bin/sh", "/init-keycloak-db.sh"]
+    volumes:
+      - ./docker/postgres/init-keycloak-db.sh:/init-keycloak-db.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zflux-dev-nw
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: zflux-auth-server
+    command: start-dev
+    env_file:
+      - ".env.kc"
+    ports:
+      - "8081:8080"
+    depends_on:
+      keycloak-db-init:
+        condition: service_completed_successfully
+    networks:
+      - zflux-dev-nw
